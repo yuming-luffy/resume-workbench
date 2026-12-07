@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简历工作台 · 本地评审采纳</title>
+<style>
+:root{
+  --bg:#F3FAF6; --surface:#FFFFFF; --surface-2:#F7FCF9;
+  --ink:#1F3530; --ink-2:#3E5A52; --ink-3:#6B8680; --ink-4:#9DB4AC;
+  --line:#DDEDE5; --line-strong:#BFDCCE;
+  --accent:#12A67C; --accent-strong:#0C8F69; --accent-soft:#E4F6EE; --accent-line:#B7E5D2;
+  --ok:#1E8E5A; --ok-soft:#E7F8EF; --ok-line:#BFE8D2;
+  --bad:#D6554B; --bad-soft:#FBEFEE; --bad-line:#F3CFCC;
+  --warn:#B98524; --warn-soft:#FBF5E7; --warn-line:#EDD9A8;
+  --radius:14px; --radius-sm:10px;
+  --shadow-1:0 2px 8px rgba(31,74,58,.05);
+  --shadow-2:0 8px 24px -8px rgba(31,74,58,.12);
+  --shadow-3:0 24px 48px -12px rgba(31,74,58,.22);
+  --mono:"Cascadia Mono",Consolas,"Microsoft YaHei",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13px/1.65 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;height:60px;padding:0 20px;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-t{font-size:15px;font-weight:700;letter-spacing:.3px}
+.brand-s{font-size:11.5px;color:var(--ink-3);border-left:1px solid var(--line-strong);padding-left:10px;margin-left:2px;white-space:nowrap}
+header .spacer{flex:1}
+.h-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 13px;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);border-radius:var(--radius-sm);
+  font:500 12.5px/1 inherit;cursor:pointer;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(18,166,124,.25)}
+.btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong);color:#fff}
+.btn.danger-ghost{color:var(--bad);border-color:var(--bad-line)}
+.btn.danger-ghost:hover{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.btn.small{height:27px;padding:0 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- 步骤导航条 ---------- */
+.flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;max-width:1560px;margin:12px auto 0;padding:0 20px}
+.flow-step{display:inline-flex;align-items:center;gap:7px;font:500 12px/1 inherit;color:var(--ink-3);
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:5px 12px 5px 6px;
+  box-shadow:var(--shadow-1);transition:.15s}
+.flow-step .n{width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font:700 11px/1 inherit;background:var(--surface-2);color:var(--ink-4);border:1px solid var(--line-strong)}
+.flow-step.active{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
+.flow-step.active .n{background:#fff;color:var(--accent);border-color:var(--accent)}
+.flow-step.done{color:var(--ink-2);border-color:var(--line)}
+.flow-step.done .n{background:var(--accent);color:#fff;border-color:var(--accent)}
+.s-arrow{color:var(--ink-4);font-size:11px}
+
+/* ---------- 布局 ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:16px;padding:12px 20px 16px;
+  height:calc(100dvh - 118px);max-width:1560px;margin:0 auto}
+@media(max-width:1096px){.app{grid-template-columns:1fr;height:auto}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1);
+  display:flex;flex-direction:column;min-height:0}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.head-wrap{display:flex;flex-direction:column;min-width:0}
+.card-h .title{font-size:13.5px;font-weight:700}
+.card-h .sub{font-size:11px;color:var(--ink-3);font-weight:400;line-height:1.4}
+.stat-chip{font:600 11px/1 var(--mono);color:var(--ink-3);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:6px;padding:4px 8px}
+.card-h .spacer{flex:1}
+.card-b{padding:14px 16px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+
+/* ---------- 编辑区 ---------- */
+.field-label{font-size:11.5px;font-weight:600;color:var(--ink-3);letter-spacing:.4px}
+.role-row{display:flex;align-items:center;gap:10px}
+.role-input{flex:1;height:34px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:0 11px;
+  font-size:12.5px;color:var(--ink);background:var(--surface);outline:none;transition:.15s;min-width:120px}
+.role-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(18,166,124,.13);background:var(--surface-2)}
+textarea{width:100%;flex:1;min-height:280px;border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;
+  font:12.5px/1.8 var(--mono);resize:vertical;outline:none;background:var(--surface-2);color:var(--ink);
+  transition:border-color .15s,box-shadow .15s,background .15s}
+textarea:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(18,166,124,.13)}
+.jd-head{display:flex;align-items:center;gap:10px}
+.jd-head .field-label{flex:1}
+#jd{flex:0 0 auto;min-height:96px;display:none}
+.jd-arrow{transition:transform .2s}
+.jd-arrow.open{transform:rotate(90deg)}
+
+/* ---------- 右侧评审面板 ---------- */
+.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-head{padding:10px 16px;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:2px;background:#E8F4ED;border:1px solid var(--line);border-radius:10px;padding:3px;margin:10px 16px 0}
+.seg-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px;border:none;background:transparent;
+  border-radius:7px;font:500 12.5px/1.3 inherit;color:var(--ink-3);cursor:pointer;transition:.15s}
+.seg-btn:hover{color:var(--ink-2)}
+.seg-btn.active{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:var(--shadow-1)}
+.seg-btn .n{font:600 10.5px/1 inherit;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:2px 5px}
+.seg-btn.active .n{background:var(--accent);color:#fff}
+.pane{display:none;flex:1;min-height:0;overflow-y:auto;padding:12px 16px 16px}
+.pane.active{display:block}
+.meta-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.m-chip{font:500 11px/1 inherit;color:var(--ink-3);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:6px;padding:4px 8px}
+.m-chip.hl{color:var(--accent);background:var(--accent-soft);border-color:var(--accent-line)}
+.panel-foot{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}
+.panel-foot[hidden]{display:none}
+.foot-info{font:600 11.5px/1.5 inherit;color:var(--ink-3)}
+
+/* ---------- 横幅 ---------- */
+.banner{display:flex;gap:8px;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;border:1px solid}
+.banner.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.banner.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
+
+/* ---------- 建议卡片 ---------- */
+.change{position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px 12px 16px;
+  margin-bottom:12px;background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.change::before{content:'';position:absolute;left:-1px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--line-strong)}
+.change.adopted{border-color:var(--ok-line)}
+.change.adopted::before{background:var(--ok)}
+.change:hover{box-shadow:var(--shadow-2)}
+.change.applied{opacity:.66}
+.change.applied::before{background:var(--ink-4)}
+.ch-top{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.ch-tag{font:600 11px/1 inherit;padding:4px 9px;border-radius:6px;background:#EDF6F0;color:var(--ink-2);border:1px solid var(--line)}
+.ch-tag.new{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line)}
+.ch-tag.del{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.ch-tag.move{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pr-b{font:600 10.5px/1 inherit;border-radius:5px;padding:3px 7px;letter-spacing:.4px}
+.pr-b.must{background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad-line)}
+.pr-b.suggested{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line)}
+.pr-b.optional{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.d-note{font-size:11.5px;color:var(--ink-3);background:var(--surface-2);border-radius:7px;padding:5px 10px;text-align:center}
+.dropped{border:1px solid var(--warn-line);background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--warn)}
+.dropped summary{cursor:pointer;font-weight:700;font-size:12px;user-select:none}
+.dropped ul{margin:7px 0 2px;padding-left:17px}
+.dropped li{margin:3px 0;line-height:1.55;color:#7A5B14;font-size:12px}
+.dropped li b{color:var(--warn)}
+.ch-meta{font:500 11px/1 inherit;color:var(--ink-4)}
+.ch-top .spacer{flex:1}
+.adopt-toggle{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;
+  font:600 11.5px/1 inherit;color:var(--ink-3);border:1px solid var(--line-strong);border-radius:20px;padding:5px 11px;
+  background:var(--surface);transition:.15s}
+.adopt-toggle input{width:0;height:0;opacity:0;position:absolute}
+.adopt-toggle .dot{width:12px;height:12px;border:1.5px solid var(--line-strong);border-radius:4px;position:relative;transition:.15s}
+.adopt-toggle.on{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
+.adopt-toggle.on .dot{background:var(--ok);border-color:var(--ok)}
+.adopt-toggle.on .dot::after{content:'';position:absolute;left:3px;top:0px;width:4px;height:7px;
+  border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+.diff{display:grid;gap:8px}
+.d-block{position:relative;border-radius:9px;padding:8px 11px 8px 12px;font-size:12.5px;line-height:1.7;word-break:break-all;
+  border:1px solid;white-space:pre-wrap}
+.d-block::before{position:absolute;top:-8px;left:9px;font:700 11px/1 inherit;padding:2.5px 7px;border-radius:5px;background:#fff;letter-spacing:.5px}
+.d-before{background:var(--bad-soft);border-color:var(--bad-line);color:#9C5049;text-decoration:line-through;
+  text-decoration-color:rgba(156,80,73,.45)}
+.d-before::before{content:'原文';color:var(--bad)}
+.d-after{background:var(--ok-soft);border-color:var(--ok-line);color:#186044;font-weight:500}
+.d-after::before{content:'修改后';color:var(--ok)}
+.d-link{display:flex;align-items:center;gap:8px;color:var(--ink-4);font-size:10.5px;margin-top:-2px}
+.d-link::before,.d-link::after{content:'';flex:1;border-top:1px dashed var(--line-strong)}
+.ch-reason{margin-top:9px;padding:7px 10px;background:var(--surface-2);border-left:2px solid var(--accent-line);
+  border-radius:0 7px 7px 0;font-size:12.3px;color:var(--ink-2)}
+.ch-reason b{color:var(--ink-3);font-weight:600;margin-right:6px}
+.ch-evi{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+.evi-chip{display:flex;gap:8px;align-items:baseline;font-size:11.5px;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:7px;padding:5px 9px;color:var(--ink-3)}
+.evi-chip .src{font:600 10.5px/1.4 var(--mono);color:var(--accent);flex-shrink:0}
+.ch-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ch-foot .spacer{flex:1}
+
+/* ---------- JD 核对 ---------- */
+.req{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:9px;background:var(--surface)}
+.req .k{flex-shrink:0;font:600 11px/1.9 inherit;padding:0 9px;border-radius:6px;border:1px solid var(--line);color:var(--ink-2)}
+.req .k.required{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+.req .k.uncertain{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
+.req .body{flex:1;min-width:0;word-break:break-all}
+.req .sup{margin-top:5px;font-size:12px;line-height:1.55}
+.req .sup.hit{color:var(--ok)}
+.req .sup.miss{color:var(--bad)}
+
+/* ---------- 追问 ---------- */
+.q-item{position:relative;padding:10px 13px 10px 34px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;
+  background:var(--surface);word-break:break-all;box-shadow:var(--shadow-1)}
+.q-item::before{content:attr(data-n);position:absolute;left:12px;top:10px;font:700 12px/1.6 var(--mono);color:var(--accent)}
+.src-item{display:flex;gap:8px;align-items:baseline;padding:7px 10px;border:1px solid var(--line);border-radius:8px;
+  margin-bottom:6px;font-size:12.3px;background:var(--surface-2)}
+.src-item .sid{font:600 11px/1.5 var(--mono);color:var(--accent)}
+.sec-label{font-size:11.5px;font-weight:700;color:var(--ink-3);letter-spacing:.4px;margin:12px 0 7px}
+
+/* ---------- 空状态 ---------- */
+.empty{border:1.5px dashed var(--line-strong);border-radius:var(--radius);padding:34px 16px;text-align:center;color:var(--ink-4);background:var(--surface-2)}
+.empty .e-t{font-size:13px;font-weight:600;color:var(--ink-2);margin-top:10px}
+.empty .e-s{font-size:11.5px;margin-top:4px;line-height:1.6}
+
+/* ---------- 版本条目 & 弹窗 ---------- */
+.ver{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;
+  margin-bottom:9px;background:var(--surface)}
+.ver .info{flex:1;min-width:0}
+.ver .info b{font-size:12.5px}
+.ver .info .meta{display:block;margin-top:2px;color:var(--ink-4);font-size:11.5px}
+.modal-mask{position:fixed;inset:0;background:rgba(31,53,48,.4);backdrop-filter:blur(6px);z-index:60;
+  display:none;align-items:flex-start;justify-content:center;padding-top:11vh}
+.modal-mask.show{display:flex}
+.modal{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid rgba(191,220,206,.9);
+  border-radius:16px;box-shadow:var(--shadow-3);width:min(520px,92vw);padding:22px;max-height:76vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:14px}
+.modal .field{margin-bottom:13px}
+.modal label{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:5px}
+.modal input[type=text],.modal textarea{width:100%;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:8px 11px;font:12.5px/1.6 inherit;color:var(--ink);background:var(--surface-2);outline:none}
+.modal input:focus,.modal textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(18,166,124,.13);background:#fff}
+.modal p{font-size:12.6px;color:var(--ink-2);line-height:1.7}
+.modal-f{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+
+/* ---------- 提示 & 页脚 ---------- */
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:72px;z-index:99;display:flex;flex-direction:column;
+  gap:8px;align-items:center;pointer-events:none}
+.toast-item{background:rgba(31,53,48,.92);color:#fff;border-radius:10px;padding:8px 18px;font-size:12.5px;
+  box-shadow:var(--shadow-2);animation:slidein .22s ease}
+@keyframes slidein{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
+footer{max-width:1560px;margin:0 auto;padding:0 20px 14px;color:var(--ink-4);font-size:11.5px;line-height:1.7}
+.head-divider{width:1px;height:18px;background:var(--line);margin:0 4px;align-self:center}
+/* 导出风格选择 */
+.style-pick{display:flex;flex-direction:column;gap:8px}
+.style-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s;background:var(--surface)}
+.style-opt:hover{border-color:var(--accent-line)}
+.style-opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.style-opt input{margin-top:3px;accent-color:var(--accent)}
+.style-opt b{font-size:12.8px;display:block}
+.style-opt span{font-size:11.5px;color:var(--ink-3);line-height:1.5;display:block;margin-top:1px}
+/* ---------- 打印视图（存为 PDF 用） ---------- */
+#printArea{display:none}
+@media print{
+  @page{margin:16mm 15mm}
+  header,.flow,.app,footer,#toast,.modal-mask{display:none!important}
+  #printArea{display:block!important}
+}
+.pr{font:12px/1.6 "Microsoft YaHei",sans-serif;color:#222}
+.pr .p-name{font-size:20pt;font-weight:700;color:#17365D;display:flex;justify-content:center;gap:12pt;align-items:baseline}
+.pr .p-incontact{font-size:9pt;font-weight:400;color:#4B5563}
+.pr .p-tag{font-size:10.5pt;color:#4A5A66;text-align:center;margin-top:2pt}
+.pr .p-contact{font-size:9.5pt;color:#4A5A66;text-align:center;margin:3pt 0 4pt}
+.pr .p-rule{border:none;border-top:2pt solid #1F4E79;margin:2pt 0 10pt}
+.pr .p-sec{font-size:12pt;font-weight:700;color:#1F4E79;border-bottom:1pt solid #C9D9EA;padding-bottom:2pt;margin:12pt 0 6pt}
+.pr .p-headrow{display:flex;justify-content:space-between;align-items:baseline;gap:8pt}
+.pr .p-head{font-size:11pt;font-weight:700;color:#243B53}
+.pr .p-time{font-size:9pt;color:#6B7A89;font-weight:400}
+.pr .p-role{font-size:9.5pt;color:#5A6B7D;margin-top:1pt}
+.pr .p-label{font-size:10.5pt;font-weight:700;color:#334155;margin-top:5pt}
+.pr .p-line,.pr .p-plain{font-size:10.5pt;margin:2.5pt 0}
+.pr-modern .p-name{justify-content:flex-start;color:#1E3A8A}
+.pr-modern .p-tag,.pr-modern .p-contact{text-align:left}
+.pr-modern .p-rule{border-top-color:#BFDBFE;border-top-width:1pt}
+.pr-modern .p-sec{color:#2563EB;border-bottom-color:#D6E4FF;margin-top:8pt}
+.pr-modern .cols{display:flex;gap:12pt;align-items:flex-start}
+.pr-modern .col-side{width:33%;background:#EFF6FF;padding:7pt;border-radius:6pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pr-modern .col-main{flex:1}
+.pr-minimal .p-name{justify-content:space-between;color:#111827}
+.pr-minimal .p-tag,.pr-minimal .p-contact{text-align:left}
+.pr-minimal .p-rule{border-top-color:#374151}
+.pr-minimal .p-sec{color:#111827;border-bottom-color:#E5E7EB}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 21c0-6 3.5-10.5 9-12-1 6.5-4 10-9 12z" fill="#12A67C"/>
+      <path d="M12 21C12 15 8.5 10.5 3 9c1 6.5 4 10 9 12z" fill="#B7E5D2"/>
+    </svg>
+    <span class="brand-t">简历工作台</span>
+    <span class="brand-s">本地工作台 · 页面零联网</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="h-actions">
+    <button class="btn" id="btnBackup">导出备份</button>
+    <button class="btn" id="btnRestore">导入备份</button>
+  </div>
+  <input type="file" id="fileImport" accept=".json" hidden>
+  <input type="file" id="fileRestore" accept=".json" hidden>
+</header>
+
+<div class="flow">
+  <div class="flow-step" id="f1"><span class="n" data-n="1">1</span>整理简历文稿</div>
+  <span class="s-arrow">→</span>
+  <div class="flow-step" id="f2"><span class="n" data-n="2">2</span>导入评审包</div>
+  <span class="s-arrow">→</span>
+  <div class="flow-step" id="f3"><span class="n" data-n="3">3</span>逐条采纳</div>
+  <span class="s-arrow">→</span>
+  <div class="flow-step" id="f4"><span class="n" data-n="4">4</span>应用到文稿</div>
+  <span class="s-arrow">→</span>
+  <div class="flow-step" id="f5"><span class="n" data-n="5">5</span>导出 Word / PDF</div>
+</div>
+
+<div class="app">
+  <!-- 左：简历编辑 -->
+  <section class="card">
+    <div class="card-h">
+      <div class="head-wrap">
+        <span class="title">简历文稿</span>
+        <span class="sub">编辑或粘贴简历 · 采纳的修改会应用到这里</span>
+      </div>
+      <span class="stat-chip" id="stat">0 行 · 0 字</span>
+      <div class="spacer"></div>
+      <button class="btn small" id="btnSaveVer">存为版本</button>
+      <button class="btn small" id="btnVersions">版本管理</button>
+      <span class="head-divider"></span>
+      <button class="btn primary small" id="btnExportFinal">导出 Word / PDF</button>
+      <button class="btn small" id="btnDownloadTxt" title="纯文本导出，适合贴网申表单">纯文本</button>
+    </div>
+    <div class="card-b">
+      <div class="role-row">
+        <span class="field-label">目标岗位</span>
+        <input class="role-input" id="role" placeholder="例如：AI 应用开发实习生（可留空）">
+      </div>
+      <textarea id="content" spellcheck="false" placeholder="在这里粘贴或编辑你的简历正文……&#10;建议每条经历 / 技能一行，行号将用于修改建议定位。"></textarea>
+      <div class="jd-head">
+        <span class="field-label">岗位 JD（可选，用于 JD 逐条核对）</span>
+        <button class="btn small" id="btnJd"><span class="jd-arrow" id="jdArrow">▸</span> 展开</button>
+      </div>
+      <textarea id="jd" spellcheck="false" style="flex:0 0 auto;min-height:96px" placeholder="粘贴目标岗位的 JD 原文……"></textarea>
+    </div>
+  </section>
+
+  <!-- 右：评审面板 -->
+  <section class="card panel">
+    <div class="card-h panel-head">
+      <div class="head-wrap">
+        <span class="title">评审结果</span>
+        <span class="sub">导入智能体生成的评审包 · 逐条勾选要采纳的建议</span>
+      </div>
+      <span class="stat-chip" id="adoptStat" hidden></span>
+      <div class="spacer"></div>
+      <button class="btn primary small js-import">导入评审包</button>
+    </div>
+    <div class="seg" role="tablist">
+      <button class="seg-btn active" data-pane="changes">修改建议<span class="n" id="nChanges">0</span></button>
+      <button class="seg-btn" data-pane="reqs">JD 核对<span class="n" id="nReqs">0</span></button>
+      <button class="seg-btn" data-pane="qa">追问 · 素材<span class="n" id="nQ">0</span></button>
+    </div>
+    <div class="pane active" id="pane-changes">
+      <div class="empty">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+        </svg>
+        <div class="e-t">尚无评审结果</div>
+        <div class="e-s">把智能体生成的「评审包 JSON」导入，这里会显示逐条修改建议</div>
+        <button class="btn primary js-import" style="margin-top:12px">导入评审包</button>
+      </div>
+    </div>
+    <div class="pane" id="pane-reqs">
+      <div class="empty">
+        <div class="e-t">暂无 JD 核对结果</div>
+        <div class="e-s">导入含岗位 JD 的评审包后<br>这里逐条显示硬性要求与简历证据的匹配</div>
+      </div>
+    </div>
+    <div class="pane" id="pane-qa"><div class="empty"><div class="e-t">无待回答的问题</div></div></div>
+    <div class="panel-foot" id="panelFoot" hidden>
+      <span class="foot-info" id="footInfo"></span>
+      <div class="spacer"></div>
+      <button class="btn small" id="btnExportAdopt" title="导出已应用修改清单 JSON，发给智能体即可写回 Word / PDF 原格式">导出采纳清单</button>
+      <button class="btn primary small" id="btnApply">应用到左侧文稿</button>
+    </div>
+  </section>
+</div>
+
+<footer>数据仅保存在本浏览器 localStorage，导出文件保存在本地，本页面不发起任何网络请求（页面本身不联网；简历文本在被评审时由对话中的模型处理，请知悉）。成品点左侧「导出 Word / PDF」；若要保留你原 Word 文件的版式，用右侧「导出采纳清单」发回智能体回写。</footer>
+
+<div id="printArea"></div>
+<div class="modal-mask" id="modalMask"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const KEY = 'resumeWorkbench.v1';
+let state = { role:'', content:'', jd:'', review:null, versions:[] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast('保存失败：' + e.message); } }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ state = Object.assign(state, JSON.parse(raw)); }
+  }catch(e){ /* 损坏则重置 */ }
+}
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast-item'; el.textContent = msg;
+  $('toast').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.3s'; setTimeout(() => el.remove(), 320); }, 2600);
+}
+function openModal(html){ $('modalBox').innerHTML = html; $('modalMask').classList.add('show'); }
+function closeModal(){ $('modalMask').classList.remove('show'); }
+$('modalMask').addEventListener('click', e => { if(e.target === e.currentTarget) closeModal(); });
+function confirmModal(title, text, okLabel, onOk, okClass){
+  openModal(`<h3>${esc(title)}</h3><p>${text}</p>
+    <div class="modal-f"><button class="btn" id="mCancel">取消</button>
+    <button class="btn ${okClass || 'primary'}" id="mOk">${esc(okLabel)}</button></div>`);
+  $('mCancel').onclick = closeModal;
+  $('mOk').onclick = () => { closeModal(); onOk(); };
+}
+function nowTag(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function download(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type:'application/octet-stream'}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 800);
+}
+
+/* ---------- 步骤导航条 ---------- */
+function updateFlow(){
+  const hasContent = !!(state.content && state.content.trim());
+  const rv = state.review;
+  const hasReview = !!(rv && rv.changes.length);
+  const adopted = hasReview ? rv.changes.filter(c => c.adopted && !c.applied).length : 0;
+  const applied = hasReview ? rv.changes.filter(c => c.applied).length : 0;
+  const settled = applied > 0 || !!(rv && rv.keep_original);   // keep_original：无需修改也算走完
+  const map = [
+    ['f1', hasContent ? 'done' : 'active'],
+    ['f2', (hasReview || (rv && rv.keep_original)) ? 'done' : (hasContent ? 'active' : '')],
+    ['f3', settled ? 'done' : ((hasReview || (rv && rv.keep_original)) ? 'active' : '')],
+    ['f4', settled ? 'done' : ((hasReview && adopted) ? 'active' : '')],
+    ['f5', settled ? 'active' : '']
+  ];
+  map.forEach(([id, cls]) => {
+    const el = $(id), n = el.querySelector('.n');
+    el.className = 'flow-step' + (cls ? ' ' + cls : '');
+    n.textContent = cls === 'done' ? '✓' : n.dataset.n;
+  });
+}
+
+/* ---------- 编辑区 ---------- */
+function renderEditor(){
+  $('content').value = state.content || '';
+  $('jd').value = state.jd || '';
+  $('role').value = state.role || '';
+  updateStat();
+}
+function updateStat(){
+  const lines = ($('content').value.match(/\n/g) || []).length + 1;
+  $('stat').textContent = `${lines} 行 · ${$('content').value.length} 字`;
+  updateFlow();
+}
+$('content').addEventListener('input', e => { state.content = e.target.value; updateStat(); save(); });
+$('jd').addEventListener('input', e => { state.jd = e.target.value; save(); });
+$('role').addEventListener('input', e => { state.role = e.target.value; save(); });
+$('btnJd').onclick = () => {
+  const t = $('jd'), open = t.style.display === 'none';
+  t.style.display = open ? 'block' : 'none';
+  $('jdArrow').classList.toggle('open', open);
+  $('btnJd').lastChild.textContent = open ? ' 收起' : ' 展开';
+};
+
+/* ---------- 评审包导入 ---------- */
+document.addEventListener('click', e => {   // 事件委托：静态与动态渲染的入口按钮都有效
+  if (e.target.closest('.js-import')) $('fileImport').click();
+});
+$('fileImport').addEventListener('change', e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try{ data = JSON.parse(reader.result); }catch(err){ toast('JSON 解析失败'); return; }
+    const pkg = normalizePackage(data);
+    if(!pkg){ toast('不是有效的评审包：缺少 changes/requirements 与 resume 字段'); return; }
+    if(state.content.trim() && state.content !== pkg.resume){
+      confirmModal('导入评审包', '编辑器中已有文案，是否用评审包中的简历原文覆盖？<br>当前内容可先「存为版本」保留。',
+        '覆盖载入', () => applyPackage(pkg));
+    }else{
+      state.content = pkg.resume;
+      if(pkg.jd) state.jd = pkg.jd;
+      if(pkg.role) state.role = pkg.role;
+      applyPackageCore(pkg); toast('评审包已导入');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+});
+function normalizePackage(data){
+  if(data && data.type === 'resume-review-package') return data;
+  if(data && Array.isArray(data.changes) && typeof data.resume === 'string') return data; // 校验结果.json 直用
+  return null;
+}
+function applyPackage(pkg){
+  state.content = pkg.resume;
+  if(pkg.jd) state.jd = pkg.jd;
+  if(pkg.role) state.role = pkg.role;
+  applyPackageCore(pkg);
+}
+function applyPackageCore(pkg){
+  (pkg.changes || []).forEach((c, i) => { c.adopted = false; c.applied = false; c._id = i; 
+    if(!c.action) c.action = 'replace'; if(!c.priority) c.priority = 'suggested'; });
+  state.review = {
+    generated_at: pkg.generated_at || nowTag(),
+    mode: pkg.mode || '', skills: pkg.skills || [],
+    keep_original: !!pkg.keep_original, interview_score: pkg.interview_score ?? null,
+    requirements: pkg.requirements || [], changes: pkg.changes || [],
+    dropped: pkg.dropped || [],
+    questions: pkg.questions || [], sources: pkg.sources || {}
+  };
+  renderEditor(); renderReview(); save();
+}
+
+/* ---------- 评审面板渲染 ---------- */
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.seg-btn').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active'); $('pane-' + btn.dataset.pane).classList.add('active');
+  };
+});
+function renderReview(){
+  const rv = state.review;
+  $('nChanges').textContent = rv ? rv.changes.length : 0;
+  $('nReqs').textContent = rv ? rv.requirements.length : 0;
+  $('nQ').textContent = rv ? (rv.questions.length + Object.keys(rv.sources).length) : 0;
+
+  const pc = $('pane-changes');
+  const droppedHtml = rv && rv.dropped && rv.dropped.length ? `<details class="dropped">
+    <summary>🛡 证据防火墙拦截了 ${rv.dropped.length} 条建议（点开看原因）</summary>
+    <ul>${rv.dropped.map(d => `<li><b>${d.kind === 'requirement' ? 'JD 项' : '修改'}</b> ${d.why}${d.item && d.item.after ? '<br>' + d.item.after : ''}</li>`).join('')}</ul>
+  </details>` : '';
+  const keepBanner = rv && rv.keep_original ? `<div class="banner ok">原稿已通过 JD 全部硬性要求核对${rv.interview_score != null ? `（关联面试评分 ${rv.interview_score} ≥ 80）` : ''}，可以保持原文不改动。</div>` : '';
+  if(!rv || rv.changes.length === 0){
+    pc.innerHTML = droppedHtml + keepBanner + `<div class="empty">${rv && rv.keep_original
+      ? '<div class="e-t">无需任何修改</div><div class="e-s">已通过全部硬性核对，可直接下载成品</div>'
+      : rv ? '<div class="e-t">本次评审没有产生修改建议</div><div class="e-s">看看「追问 · 素材」页，回答问题后重新评审</div>'
+      : `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg><div class="e-t">尚无评审结果</div><div class="e-s">把智能体生成的「评审包 JSON」导入</div><button class="btn primary js-import" style="margin-top:12px">导入评审包</button>`}</div>`;
+  }else{
+    let html = `<div class="meta-strip">
+      <span class="m-chip">${rv.mode === 'generate' ? '生成' : '修订'}模式</span>` +
+      rv.skills.map(s => `<span class="m-chip hl">${{experience:'经历整理', jd_check:'JD 核对', light_edit:'轻量润色'}[s] || s}</span>`).join('') +
+      `<span class="m-chip">${rv.generated_at}</span></div>`;
+    html += keepBanner + droppedHtml;
+    html += rv.changes.map(c => changeHtml(c)).join('');
+    pc.innerHTML = html;
+    bindChangeEvents();
+  }
+
+  const pr = $('pane-reqs');
+  if(!rv || rv.requirements.length === 0){
+    pr.innerHTML = `<div class="empty"><div class="e-t">暂无 JD 核对结果</div><div class="e-s">${rv ? '本次评审未启用 JD 核对或未提供 JD' : '导入含岗位 JD 的评审包后查看'}</div></div>`;
+  }else{
+    const kindTag = { required:['硬性','required'], other:['非硬性',''], uncertain:['存疑','uncertain'] };
+    pr.innerHTML = rv.requirements.map(r => {
+      const [label, cls] = kindTag[r.kind] || ['非硬性',''];
+      const sup = r.kind !== 'required' ? '' :
+        (r.evidence ? `<div class="sup hit">✓ 简历已有证据：${esc(r.evidence)}</div>` :
+                      `<div class="sup miss">✗ 简历中未找到支持该硬性要求的原文</div>`);
+      return `<div class="req"><span class="k ${cls}">${label}</span>
+        <div class="body">${esc(r.text)}${sup}</div></div>`;
+    }).join('');
+  }
+
+  const pq = $('pane-qa');
+  let qHtml = '';
+  if(rv && rv.questions.length){
+    qHtml = `<div class="sec-label">智能体的追问</div>` +
+      rv.questions.map((q, i) => `<div class="q-item" data-n="${i+1}">${esc(q)}</div>`).join('');
+  }
+  const srcKeys = rv ? Object.keys(rv.sources) : [];
+  const srcHtml = srcKeys.length ? `<div class="sec-label">本次评审采信的素材</div>` +
+    srcKeys.map(k => `<div class="src-item"><span class="sid">${esc(k)}</span>
+      <span>${esc(rv.sources[k].kind || '')}${rv.sources[k].label ? ' · ' + esc(rv.sources[k].label) : ''}</span></div>`).join('') : '';
+  pq.innerHTML = (qHtml || '<div class="empty"><div class="e-t">无待回答的问题</div></div>') + srcHtml;
+  updateFootStats();
+}
+function changeHtml(c){
+  const act = c.action || 'replace';
+  const isAppend = act === 'replace' && c.line == null;
+  const isInsert = act === 'insert';
+  const isDel = act === 'delete';
+  const isMove = act === 'move';
+  const tagCls = isDel ? 'del' : (isMove ? 'move' : (isInsert || isAppend ? 'new' : ''));
+  const tagTxt = isDel ? '删除第 ' + (c.line + 1) + ' 行'
+    : isMove ? '第 ' + (c.line + 1) + ' 行 → 移到第 ' + (c.to + 1) + ' 行后'
+    : isInsert ? '在第 ' + (c.line + 1) + ' 行后插入'
+    : isAppend ? '新增（追加文末）'
+    : '修改第 ' + (c.line + 1) + ' 行';
+  const prTxt = {must:'必改', suggested:'建议', optional:'可选'}[c.priority || 'suggested'];
+  const prCls = c.priority || 'suggested';
+  let diff = '';
+  if(isDel){
+    diff = `<div class="d-block d-before">${esc(c.before)}</div><div class="d-note">此行将被删除</div>`;
+  }else if(isMove){
+    diff = `<div class="d-block d-before">${esc(c.before)}</div><div class="d-note">移至第 ${c.to + 1} 行之后（内容不变）</div>`;
+  }else if(isInsert || isAppend){
+    diff = `<div class="d-block d-after">${esc(c.after)}</div>`;
+  }else{
+    diff = `<div class="d-block d-before">${esc(c.before)}</div><div class="d-link">改为</div><div class="d-block d-after">${esc(c.after)}</div>`;
+  }
+  return `<div class="change ${c.adopted ? 'adopted' : ''} ${c.applied ? 'applied' : ''}" data-id="${c._id}">
+    <div class="ch-top">
+      <span class="ch-tag ${tagCls}">${tagTxt}</span>
+      <span class="pr-b ${prCls}">${prTxt}</span>
+      <span class="ch-meta">${(c.evidence || []).length} 条证据${c.applied ? ' · 已应用' : ''}</span>
+      <div class="spacer"></div>
+      <button class="adopt-toggle ${c.adopted ? 'on' : ''}" role="switch" aria-checked="${c.adopted}">
+        <input type="checkbox" ${c.adopted ? 'checked' : ''}><span class="dot"></span>采纳
+      </button>
+    </div>
+    <div class="diff">${diff}</div>
+    <div class="ch-reason"><b>理由</b>${esc(c.reason)}</div>
+    <div class="ch-evi">${(c.evidence || []).map(e =>
+      `<div class="evi-chip"><span class="src">${esc(e.source)}</span><span>${esc(e.quote)}</span></div>`).join('')}</div>
+    <div class="ch-foot"><div class="spacer"></div><button class="btn small" data-copy>${isDel || isMove ? '复制原文' : '复制修改后文字'}</button></div>
+  </div>`;
+}
+function bindChangeEvents(){
+  document.querySelectorAll('.change').forEach(el => {
+    const c = state.review.changes[+el.dataset.id];
+    const toggle = el.querySelector('.adopt-toggle');
+    toggle.onclick = () => {
+      c.adopted = !c.adopted;
+      toggle.classList.toggle('on', c.adopted);
+      toggle.setAttribute('aria-checked', c.adopted);
+      el.classList.toggle('adopted', c.adopted);
+      updateFootStats();
+      save();
+    };
+    el.querySelector('[data-copy]').onclick = () => {
+      const text = (c.action === 'delete' || c.action === 'move') ? c.before : c.after;
+      navigator.clipboard.writeText(text).then(() => toast('已复制到剪贴板')).catch(() => toast('复制失败，请手动选择'));
+    };
+  });
+}
+function updateFootStats(){
+  const rv = state.review, foot = $('panelFoot'), chip = $('adoptStat');
+  if(!rv || !rv.changes.length){
+    foot.hidden = true; chip.hidden = true;
+    document.querySelectorAll('.js-import').forEach(b => {
+      if(b.closest('.panel-head')) b.textContent = '导入评审包';
+    });
+    return;
+  }
+  const total = rv.changes.length;
+  const adopted = rv.changes.filter(c => c.adopted).length;
+  const applied = rv.changes.filter(c => c.applied).length;
+  const pending = rv.changes.filter(c => c.adopted && !c.applied).length;
+  chip.hidden = false;
+  chip.textContent = `${total} 条建议 · 已采纳 ${adopted}` + (applied ? ` · 已应用 ${applied}` : '');
+  $('footInfo').textContent = `已采纳 ${adopted} / ${total} · 待应用 ${pending}` + (applied ? ` · 已应用 ${applied}` : '');
+  $('btnApply').disabled = pending === 0;
+  foot.hidden = false;
+  document.querySelectorAll('.js-import').forEach(b => {
+    if(b.closest('.panel-head')) b.textContent = '重新导入';
+  });
+}
+
+/* ---------- 应用修改（行号漂移防护 + 四种动作） ---------- */
+$('btnApply').onclick = () => {
+  const rv = state.review;
+  if(!rv || !rv.changes.length){ toast('没有可应用的修改建议'); return; }
+  const todo = rv.changes.filter(c => c.adopted && !c.applied);
+  if(!todo.length){ toast('没有新采纳且未应用的修改'); return; }
+  const lines = state.content.split('\n');
+  const skipped = [], ok = [];
+  for(const c of todo){
+    const act = c.action || 'replace';
+    if(act === 'insert'){
+      if(c.line == null || c.line < 0 || c.line >= lines.length){
+        skipped.push({ c, why: `插入锚点第 ${(c.line == null ? '?' : c.line + 1)} 行已失效` }); continue;
+      }
+      ok.push(c); continue;
+    }
+    if(act === 'replace' && c.line == null){ ok.push(c); continue; }   // 追加文末
+    if(c.line == null || c.line < 0 || c.line >= lines.length){
+      skipped.push({ c, why: '行号越界' }); continue;
+    }
+    const cur = lines[c.line].trim(), bef = (c.before || '').trim();
+    if(bef && cur !== bef){
+      skipped.push({ c, why: `第 ${c.line + 1} 行内容已变化（行号漂移），已跳过防止改错行` }); continue;
+    }
+    if(act === 'move' && (c.to == null || c.to < 0 || c.to >= lines.length || c.to === c.line)){
+      skipped.push({ c, why: '移动目标无效' }); continue;
+    }
+    ok.push(c);
+  }
+  // 计划式改写：texts/deleted 在原编号上组装，避免顺序敏感
+  const texts = new Map(), deleted = new Set(), insAfter = new Map();
+  const pushAfter = (idx, text) => {
+    if(!insAfter.has(idx)) insAfter.set(idx, []);
+    insAfter.get(idx).push(text);
+  };
+  for(const c of ok){
+    const act = c.action || 'replace';
+    if(act === 'replace' && c.line != null) texts.set(c.line, c.after);
+    else if(act === 'replace') pushAfter(lines.length - 1, c.after);
+    else if(act === 'insert') pushAfter(c.line, c.after);
+    else if(act === 'delete') deleted.add(c.line);
+    else if(act === 'move'){
+      const t = texts.has(c.line) ? texts.get(c.line) : lines[c.line];
+      texts.delete(c.line); deleted.add(c.line); pushAfter(c.to, t);
+    }
+  }
+  const out = [];
+  for(let i = 0; i < lines.length; i++){
+    if(!deleted.has(i)) out.push(texts.has(i) ? texts.get(i) : lines[i]);
+    const arr = insAfter.get(i);
+    if(arr) out.push(...arr);
+  }
+  snapshot('自动快照 · 应用修改前');
+  state.content = out.join('\n');
+  ok.forEach(c => { c.applied = true; });
+  renderEditor(); renderReview(); save();
+  toast(`已应用 ${ok.length} 条修改` + (skipped.length ? `，跳过 ${skipped.length} 条` : ''));
+  skipped.forEach((s, i) => setTimeout(() => toast(s.why), 400 + i * 500));
+};
+function buildAdoptionManifest(){
+  const rv = state.review;
+  const applied = rv ? rv.changes.filter(c => c.applied)
+    .map(({action, line, to, before, after}) => ({action: action || 'replace', line, to, before, after})) : [];
+  return { type:'resume-workbench-adoption', exported_at: nowTag(), role: state.role,
+           content: state.content, applied };
+}
+$('btnExportAdopt').onclick = () => {
+  const m = buildAdoptionManifest();
+  if(!state.content.trim()){ toast('简历内容为空，没有可导出的'); return; }
+  if(!m.applied.length){
+    toast('还没有已应用的修改：先采纳并点「应用到左侧文稿」再导出');
+    return;
+  }
+  download(`采纳清单-${nowTag().replace(/[: ]/g, '-')}.json`, JSON.stringify(m, null, 2));
+  toast(`采纳清单已导出（${m.applied.length} 条已应用修改）`);
+};
+
+/* ---------- 版本管理 ---------- */
+function snapshot(label, note){
+  state.versions.push({
+    id: 'v' + Date.now(), ts: nowTag(), label: label || ('版本 ' + (state.versions.length + 1)),
+    note: note || '', role: state.role, content: state.content, jd: state.jd
+  });
+  save();
+}
+$('btnSaveVer').onclick = () => {
+  if(!state.content.trim()){ toast('简历内容为空，先写点内容'); return; }
+  openModal(`<h3>保存为版本快照</h3>
+    <div class="field"><label>版本名称</label><input type="text" id="verLabel" value="版本 ${state.versions.length + 1}"></div>
+    <div class="field"><label>备注（可选）</label><textarea id="verNote" rows="2" placeholder="例如：投递 A 公司前定稿"></textarea></div>
+    <div class="modal-f"><button class="btn" id="mCancel">取消</button><button class="btn primary" id="mOk">保存</button></div>`);
+  $('mCancel').onclick = closeModal;
+  $('mOk').onclick = () => {
+    snapshot(($('verLabel').value || '').trim(), $('verNote').value.trim());
+    closeModal(); toast('版本已保存');
+  };
+};
+$('btnVersions').onclick = () => {
+  if(!state.versions.length){ openModal(`<h3>版本管理</h3><div class="empty"><div class="e-t">还没有保存过版本</div><div class="e-s">点文案区的「存为版本」为当前文稿留快照</div></div>
+    <div class="modal-f"><button class="btn" onclick="closeModal()">关闭</button></div>`); return; }
+  openModal(`<h3>版本管理</h3>` + state.versions.slice().reverse().map(v => `
+    <div class="ver"><div class="info"><b>${esc(v.label)}</b>
+      <span class="meta">${esc(v.ts)}${v.note ? ' · ' + esc(v.note) : ''} · ${(v.content.match(/\n/g)||[]).length + 1} 行</span></div>
+      <button class="btn small primary" data-act="restore" data-id="${v.id}">恢复</button>
+      <button class="btn small danger-ghost" data-act="del" data-id="${v.id}">删除</button></div>`).join('') +
+    `<div class="modal-f"><button class="btn" onclick="closeModal()">关闭</button></div>`);
+  document.querySelectorAll('.ver [data-act]').forEach(btn => {
+    btn.onclick = () => {
+      const v = state.versions.find(x => x.id === btn.dataset.id);
+      if(btn.dataset.act === 'restore'){
+        snapshot('自动快照 · 恢复『' + v.label + '』前');
+        state.content = v.content; state.jd = v.jd; state.role = v.role;
+        renderEditor(); save(); closeModal(); toast('已恢复：' + v.label);
+      }else{
+        confirmModal('删除版本', `确定删除版本「${esc(v.label)}」？此操作不可撤销。`, '删除', () => {
+          state.versions = state.versions.filter(x => x.id !== v.id);
+          save(); $('btnVersions').click(); toast('已删除');
+        }, 'danger-ghost');
+      }
+    };
+  });
+};
+
+/* ---------- 导出 / 备份 ---------- */
+/* ---------- 成品导出：结构化解析 → Word（浏览器内直出）/ 打印 PDF ---------- */
+const SECTION_TITLE_RE=/^(求职意向|教育背景|项目经历|实习经历|工作经历|校园经历|科研经历|竞赛经历|获奖经历|荣誉证书|个人荣誉|相关技能|专业技能|技能特长|技能证书|自我评价|兴趣爱好|软素质)$/;
+const CONTACT_KV_RE=/^(电话|手机|联系方式|邮箱|电子邮箱|性别|年龄|出生年月|政治面貌|民族|籍贯|现居|住址|求职类型)\s*[：:]\s*(.+)$/;
+const DATE_ATOM='(?:19|20)\\d{2}\\s*[.\\-/年]\\s*\\d{1,2}(?:\\s*[-–—~至]\\s*(?:至今|(?:19|20)\\d{2}\\s*[.\\-/年]\\s*\\d{1,2}))?';
+const DATE_ANY_RE=new RegExp(DATE_ATOM);                                                   // 是否含日期
+const DATE_START_RE=new RegExp('^('+DATE_ATOM+')[\\s　]*(.{2,})$');                          // 行首日期（如 2025.9-2025.12项目名）
+const DATE_END_RE=new RegExp('^(.{2,}?)\\s*('+DATE_ATOM+')[.。;；\\s]*$');                    // 行尾日期（如 项目名2025.9-2025.12）
+const BLOCK_LABELS=['项目背景','项目描述','项目简介','核心贡献','主要工作','工作内容','个人职责','项目成果','主要成果','实现功能','技术要点','解决痛点'];
+const ROLE_RE=/(负责人|组长|队长|成员|工程师|开发|设计|测试|运营|产品|实习|助理|讲师)/;
+
+function parseResumeSpec(){
+  const items=(state.content||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!items.length) return null;
+  const isTitleLine=t=>SECTION_TITLE_RE.test(t)||(/^[^\s：:，。]{2,8}$/.test(t)&&/(经历|技能|证书|荣誉|意向|评价|特长)$/.test(t)&&!BLOCK_LABELS.includes(t));
+  const hasDate=t=>DATE_START_RE.test(t)||(DATE_ANY_RE.test(t)&&t.replace(DATE_ANY_RE,'').trim().length>=4);
+  let idx=0, name='', contacts=[], goal='', jobType='';
+  if(items[0] && !/[：:]/.test(items[0]) && items[0].length<=8 && !isTitleLine(items[0]) && !hasDate(items[0])){
+    name=items[0]; idx=1;
+  }
+  // 联系方式区：直到首个章节标题或带日期条目为止（求职意向标题不再误吞联系方式）
+  for(; idx<items.length; idx++){
+    const t=items[idx];
+    if(isTitleLine(t)) break;
+    if(hasDate(t)) break;
+    const gm=t.match(/^(?:求职意向|意向岗位|目标岗位)\s*[：:]\s*(.+)$/);
+    if(gm){ goal=gm[1]; continue; }
+    const m=t.match(CONTACT_KV_RE);
+    if(m){ if(m[1]==='求职类型'){ jobType=m[2]; } else { contacts.push(m[2]); } continue; }
+    if(t.includes('@') && t.length<=50){ contacts.push(t); continue; }
+    if(/^1[3-9]\d{9}$/.test(t)){ contacts.push(t); continue; }
+    if(!/[：:]/.test(t) && t.length<=14 && !/(经历|技能|证书|荣誉|意向|评价|特长)$/.test(t)){ contacts.push(t); continue; }
+    break;
+  }
+  const sections=[]; let cur=null;
+  for(; idx<items.length; idx++){
+    const t=items[idx];
+    if(isTitleLine(t)){ cur={title:t,raw:[]}; sections.push(cur); continue; }
+    if(!cur){ cur={title:'其他',raw:[]}; sections.push(cur); }
+    cur.raw.push(t);
+  }
+  const finalSections=[];
+  for(const sec of sections){
+    const isPlainHeader = sec.title==='求职意向' && sec.raw.every(l=>
+      /^求职类型\s*[：:]/.test(l)||/^(?:求职意向|意向岗位|目标岗位)\s*[：:]/.test(l));
+    if(isPlainHeader){
+      for(const l of sec.raw){
+        const kt=l.match(/^求职类型\s*[：:]\s*(.+)$/); if(kt) jobType=kt[1];
+        const g2=l.match(/^(?:求职意向|意向岗位|目标岗位)\s*[：:]\s*(.+)$/); if(g2) goal=g2[1];
+      }
+      continue;   // 并入副标语
+    }
+    if(!/(经历|项目)/.test(sec.title)){ sec.lines=sec.raw; sec.entries=null; finalSections.push(sec); continue; }
+    let ok=true, entries=[], ent=null;
+    for(const t of sec.raw){
+      let head='', time='';
+      const ms=t.match(DATE_START_RE);
+      const me=ms?null:t.match(DATE_END_RE);
+      if(ms && ms[2] && ms[2].trim()){ head=ms[2].trim(); time=ms[1].replace(/\s+/g,''); }
+      else if(me && me[1] && me[1].trim()){ head=me[1].trim(); time=me[2].replace(/\s+/g,''); }
+      if(head && time){ ent={head,time,blocks:[]}; entries.push(ent); continue; }
+      if(!ent){ ok=false; break; }
+      if(!ent.role && !ent.blocks.length && !/[：:]/.test(t) && t.length<=14 && ROLE_RE.test(t)){ ent.role=t; continue; }
+      if(BLOCK_LABELS.includes(t)){ ent.blocks.push({label:t,lines:[]}); continue; }
+      if(!ent.blocks.length) ent.blocks.push({label:'',lines:[]});
+      ent.blocks[ent.blocks.length-1].lines.push(t);
+    }
+    if(ok && entries.length){ sec.entries=entries; sec.lines=null; }
+    else { sec.lines=sec.raw; sec.entries=null; }
+    finalSections.push(sec);
+  }
+  const keep=finalSections.filter(s=>(s.lines&&s.lines.length)||(s.entries&&s.entries.length));
+  const tagBase=state.role ? ('求职意向：'+state.role) : (goal ? ('求职意向：'+goal) : (jobType ? ('求职类型：'+jobType) : ''));
+  return {name:name||'简历', tagline:tagBase, contact:contacts, sections:keep};
+}
+
+const DOCX_STYLES={
+  classic:{nameSz:52,nameColor:'17365D',nameJc:'center',tagSz:21,tagColor:'5A6B7D',conSz:20,conColor:'44546A',
+    ruleSz:18,ruleColor:'1F4E79',ruleAfter:140,secSz:26,secColor:'1F4E79',secBorder:'C9D9EA',secBorderSz:6,
+    secBefore:170,secAfter:80,headSz:23,headColor:'243B53',timeSz:20,timeColor:'6B7A89',roleSz:20,roleColor:'5A6B7D',
+    labelSz:21,labelColor:'334155',lineSz:21,lineColor:'26323E',lineSpacing:276,jcBody:'left'},
+  modern:{nameSz:44,nameColor:'1E3A8A',nameJc:'left',tagSz:20,tagColor:'3B5BA5',conSz:19,conColor:'475467',
+    ruleSz:10,ruleColor:'BFDBFE',ruleAfter:80,secSz:24,secColor:'2563EB',secBorder:'D6E4FF',secBorderSz:6,
+    secBefore:120,secAfter:60,headSz:22,headColor:'172B4D',timeSz:19,timeColor:'64748B',roleSz:19,roleColor:'64748B',
+    labelSz:20,labelColor:'1E3A8A',lineSz:20,lineColor:'344054',lineSpacing:264,jcBody:'left',
+    sideLineSz:19,sideColor:'334155',sideBg:'EFF6FF'},
+  minimal:{nameSz:44,nameColor:'111827',nameJc:'left',tagSz:20,tagColor:'4B5563',conSz:18,conColor:'4B5563',
+    ruleSz:10,ruleColor:'374151',ruleAfter:100,secSz:23,secColor:'111827',secBorder:'E5E7EB',secBorderSz:4,
+    secBefore:140,secAfter:50,headSz:21,headColor:'111827',timeSz:19,timeColor:'6B7280',roleSz:19,roleColor:'4B5563',
+    labelSz:20,labelColor:'1F2937',lineSz:20,lineColor:'1F2937',lineSpacing:252,jcBody:'both'}
+};
+const FONT='<w:rFonts w:ascii="Microsoft YaHei" w:hAnsi="Microsoft YaHei" w:eastAsia="微软雅黑" w:cs="Microsoft YaHei"/>';
+function xesc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function xrun(text,{sz=21,bold=false,color=null}={}){
+  return `<w:r><w:rPr>${FONT}${bold?'<w:b/>':''}${color?`<w:color w:val="${color}"/>`:''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xesc(text)}</w:t></w:r>`;
+}
+function xtab(text,{sz=20,color=null}={}){
+  return `<w:r><w:rPr>${FONT}${color?`<w:color w:val="${color}"/>`:''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:tab/><w:t xml:space="preserve">${xesc(text)}</w:t></w:r>`;
+}
+function xpara(runs='',{jc='left',before=0,after=60,line=null,bottom=null,shd=null,tabRight=null,keep=false}={}){
+  let ppr='';
+  if(keep) ppr+='<w:keepNext/>';
+  ppr+=`<w:spacing w:before="${before}" w:after="${after}"${line!=null?` w:line="${line}" w:lineRule="auto"`:''}/>`;
+  if(tabRight!=null) ppr+=`<w:tabs><w:tab w:val="right" w:pos="${tabRight}"/></w:tabs>`;
+  if(bottom) ppr+=`<w:pBdr><w:bottom w:val="single" w:sz="${bottom[0]}" w:space="4" w:color="${bottom[1]}"/></w:pBdr>`;
+  if(shd) ppr+=`<w:shd w:val="clear" w:fill="${shd}"/>`;
+  ppr+=`<w:jc w:val="${jc}"/>`;
+  return `<w:p><w:pPr>${ppr}</w:pPr>${runs}</w:p>`;
+}
+function renderEntryXml(e,S,width){
+  const head=xrun(e.head,{sz:S.headSz,bold:true,color:S.headColor})+(e.time?xtab(e.time,{sz:S.timeSz,color:S.timeColor}):'');
+  const ps=[xpara(head,{tabRight:width,after:20,keep:true})];
+  if(e.role) ps.push(xpara(xrun(e.role,{sz:S.roleSz,color:S.roleColor}),{after:50,keep:true}));
+  for(const b of (e.blocks||[])){
+    if(b.label) ps.push(xpara(xrun(b.label,{sz:S.labelSz,bold:true,color:S.labelColor}),{before:30,after:20,keep:true}));
+    for(const l of (b.lines||[])) ps.push(xpara(xrun(l,{sz:S.lineSz,color:S.lineColor}),{after:30,line:S.lineSpacing,jc:S.jcBody}));
+  }
+  ps.push(xpara('',{after:40}));
+  return ps.join('');
+}
+function renderSectionXml(sec,S,width,side=false){
+  const ps=[xpara(xrun(sec.title,{sz:S.secSz,bold:true,color:S.secColor}),
+    {before:S.secBefore,after:S.secAfter,keep:true,bottom:side?null:[S.secBorderSz,S.secBorder]})];
+  if(side){
+    for(const l of (sec.lines||[])) ps.push(xpara(xrun(l,{sz:S.sideLineSz,color:S.sideColor}),{after:40,line:264}));
+    ps.push(xpara('',{after:50}));
+  }else if(sec.entries){
+    for(const e of sec.entries) ps.push(renderEntryXml(e,S,width));
+  }else{
+    for(const l of (sec.lines||[])) ps.push(xpara(xrun(l,{sz:S.lineSz,color:S.lineColor}),{after:40,line:S.lineSpacing,jc:S.jcBody}));
+  }
+  return ps.join('');
+}
+function centeredHeaderXml(spec,S){
+  const ps=[xpara(xrun(spec.name,{sz:S.nameSz,bold:true,color:S.nameColor}),{jc:S.nameJc,after:30,keep:true})];
+  if(spec.tagline) ps.push(xpara(xrun(spec.tagline,{sz:S.tagSz,color:S.tagColor}),{jc:S.nameJc,after:40,keep:true}));
+  if(spec.contact&&spec.contact.length) ps.push(xpara(xrun(spec.contact.join('   |   '),{sz:S.conSz,color:S.conColor}),{jc:S.nameJc,after:60,keep:true}));
+  ps.push(xpara('',{bottom:[S.ruleSz,S.ruleColor],after:S.ruleAfter}));
+  return ps.join('');
+}
+function minimalHeaderXml(spec,S){
+  let head=xrun(spec.name,{sz:S.nameSz,bold:true,color:S.nameColor});
+  if(spec.contact&&spec.contact.length) head+=xtab(spec.contact.join('  |  '),{sz:S.conSz,color:S.conColor});
+  const ps=[xpara(head,{tabRight:9638,after:30,keep:true})];
+  if(spec.tagline) ps.push(xpara(xrun(spec.tagline,{sz:S.tagSz,color:S.tagColor}),{after:40,keep:true}));
+  ps.push(xpara('',{bottom:[S.ruleSz,S.ruleColor],after:S.ruleAfter}));
+  return ps.join('');
+}
+const NOBORDER='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="none" w:sz="0" w:space="0" w:color="auto"/>`).join('')+'</w:tblBorders>';
+function cellXml(inner,width,bg,pad){
+  let tc=`<w:tcW w:w="${width}" w:type="dxa"/><w:vAlign w:val="top"/>`;
+  if(bg) tc+=`<w:shd w:val="clear" w:fill="${bg}"/>`;
+  if(pad) tc+=`<w:tcMar>${Object.entries(pad).map(([k,v])=>`<w:${k} w:w="${v}" w:type="dxa"/>`).join('')}</w:tcMar>`;
+  return `<w:tc><w:tcPr>${tc}</w:tcPr>${inner}</w:tc>`;
+}
+function twoColXml(spec,S){
+  const side=spec.sections.filter(s=>/(荣誉|证书|技能|软素质|兴趣|评价)/.test(s.title));
+  const main=spec.sections.filter(s=>!side.includes(s));
+  const sideXml=side.map(s=>renderSectionXml(s,S,2900-340,true)).join('');
+  const mainXml=main.map(s=>renderSectionXml(s,S,9638-2900-260)).join('');
+  return `<w:tbl><w:tblPr><w:tblW w:w="9638" w:type="dxa"/><w:tblLayout w:type="fixed"/>${NOBORDER}</w:tblPr>`+
+    `<w:tblGrid><w:gridCol w:w="2900"/><w:gridCol w:w="6738"/></w:tblGrid><w:tr>`+
+    cellXml(sideXml,2900,S.sideBg,{left:170,right:170,top:200,bottom:200})+
+    cellXml(mainXml,6738,null,{left:260,right:0,top:200,bottom:100})+`</w:tr></w:tbl>`;
+}
+function buildDocxXml(spec,styleId){
+  const S=DOCX_STYLES[styleId];
+  let body='';
+  if(styleId==='modern') body=centeredHeaderXml(spec,S)+twoColXml(spec,S);
+  else if(styleId==='minimal') body=minimalHeaderXml(spec,S)+spec.sections.map(s=>renderSectionXml(s,S,9638)).join('');
+  else body=centeredHeaderXml(spec,S)+spec.sections.map(s=>renderSectionXml(s,S,9638)).join('');
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+}
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder();
+  const chunks=[],central=[]; let offset=0;
+  const d=new Date();
+  const dosTime=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  const dosDate=(((d.getFullYear()-1980)&0x7F)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){
+    const name=enc.encode(f.name), data=f.data, crc=crc32(data);
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0,true);lh.setUint16(8,0,true);
+    lh.setUint16(10,dosTime,true);lh.setUint16(12,dosDate,true);lh.setUint32(14,crc,true);
+    lh.setUint32(18,data.length,true);lh.setUint32(22,data.length,true);lh.setUint16(26,name.length,true);lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),name,data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0,true);ch.setUint16(10,0,true);
+    ch.setUint16(12,dosTime,true);ch.setUint16(14,dosDate,true);ch.setUint32(16,crc,true);
+    ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);
+    ch.setUint16(30,0,true);ch.setUint16(32,0,true);ch.setUint16(34,0,true);ch.setUint16(36,0,true);
+    ch.setUint32(38,0,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);
+    offset+=30+name.length+data.length;
+  }
+  const cdSize=central.reduce((a,c)=>a+c.length,0);
+  const eocd=new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0,0x06054b50,true);eocd.setUint16(8,files.length,true);eocd.setUint16(10,files.length,true);
+  eocd.setUint32(12,cdSize,true);eocd.setUint32(16,offset,true);
+  const total=[...chunks,...central,new Uint8Array(eocd.buffer)];
+  const size=total.reduce((a,c)=>a+c.length,0);
+  const out=new Uint8Array(size); let p=0;
+  for(const c of total){ out.set(c,p); p+=c.length; }
+  return out;
+}
+function buildDocxFile(spec,styleId){
+  const enc=new TextEncoder();
+  const CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+  const RELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  const DRELS='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  const STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>'+FONT+'<w:sz w:val="21"/><w:szCs w:val="21"/><w:color w:val="26323E"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>';
+  return zipStore([
+    {name:'[Content_Types].xml',data:enc.encode(CT)},
+    {name:'_rels/.rels',data:enc.encode(RELS)},
+    {name:'word/_rels/document.xml.rels',data:enc.encode(DRELS)},
+    {name:'word/styles.xml',data:enc.encode(STYLES)},
+    {name:'word/document.xml',data:enc.encode(buildDocxXml(spec,styleId))}
+  ]);
+}
+function u8ToB64(u8){ let s=''; for(let i=0;i<u8.length;i+=0x8000){ s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); } return btoa(s); }
+
+/* 打印 / 存为 PDF */
+function printSecHtml(sec){
+  let h=`<div class="p-sec">${xesc(sec.title)}</div>`;
+  if(sec.entries){
+    h+=sec.entries.map(e=>{
+      const head=`<div class="p-headrow"><span class="p-head">${xesc(e.head)}</span>${e.time?`<span class="p-time">${xesc(e.time)}</span>`:''}</div>`;
+      const role=e.role?`<div class="p-role">${xesc(e.role)}</div>`:'';
+      const blocks=(e.blocks||[]).map(b=>(b.label?`<div class="p-label">${xesc(b.label)}</div>`:'')+(b.lines||[]).map(l=>`<div class="p-line">${xesc(l)}</div>`).join('')).join('');
+      return `<div class="p-entry">${head}${role}${blocks}</div>`;
+    }).join('');
+  }else{
+    h+=(sec.lines||[]).map(l=>`<div class="p-plain">${xesc(l)}</div>`).join('');
+  }
+  return h;
+}
+function buildPrintHtml(spec,styleId){
+  const contactStr=(spec.contact||[]).join('　·　');
+  let head='';
+  if(styleId==='minimal'){
+    head=`<div class="p-name"><span>${xesc(spec.name)}</span><span class="p-incontact">${xesc(contactStr)}</span></div>`;
+    if(spec.tagline) head+=`<div class="p-tag">${xesc(spec.tagline)}</div>`;
+  }else{
+    head=`<div class="p-name">${xesc(spec.name)}</div>`;
+    if(spec.tagline) head+=`<div class="p-tag">${xesc(spec.tagline)}</div>`;
+    if(contactStr) head+=`<div class="p-contact">${xesc(contactStr)}</div>`;
+  }
+  head+='<div class="p-rule"></div>';
+  let body='';
+  if(styleId==='modern'){
+    const side=spec.sections.filter(s=>/(荣誉|证书|技能|软素质|兴趣|评价)/.test(s.title));
+    const main=spec.sections.filter(s=>!side.includes(s));
+    body=`<div class="cols"><div class="col-side">${side.map(printSecHtml).join('')}</div><div class="col-main">${main.map(printSecHtml).join('')}</div></div>`;
+  }else{
+    body=spec.sections.map(printSecHtml).join('');
+  }
+  return `<div class="pr pr-${styleId}">${head}${body}</div>`;
+}
+
+const STYLE_NAMES={classic:'经典单栏',modern:'现代双栏',minimal:'极简黑白'};
+$('btnExportFinal').onclick=()=>{
+  const spec=parseResumeSpec();
+  if(!spec){ toast('简历内容为空，先在左侧写点内容'); return; }
+  openModal(`<h3>导出成品</h3>
+    <div class="field"><label>排版风格</label>
+    <div class="style-pick">
+      <label class="style-opt"><input type="radio" name="estyle" value="classic" checked><div><b>经典单栏</b><span>最稳 · 网申 / ATS 系统推荐</span></div></label>
+      <label class="style-opt"><input type="radio" name="estyle" value="modern"><div><b>现代双栏</b><span>互联网直投 / 打印 · 不建议网申系统解析</span></div></label>
+      <label class="style-opt"><input type="radio" name="estyle" value="minimal"><div><b>极简黑白</b><span>外企 / 学术 · 高密度单栏</span></div></label>
+    </div></div>
+    <p style="margin-top:8px">Word 直接下载；PDF 在弹出的打印对话框里选「另存为 PDF」。</p>
+    <div class="modal-f"><button class="btn" id="mCancel">取消</button>
+    <button class="btn" id="mPrint">打印 / 存为 PDF</button>
+    <button class="btn primary" id="mWord">下载 Word</button></div>`);
+  const opts=document.querySelectorAll('.style-opt');
+  const sync=()=>opts.forEach(o=>o.classList.toggle('picked',o.querySelector('input').checked));
+  opts.forEach(o=>o.onclick=()=>{ o.querySelector('input').checked=true; sync(); });
+  sync();
+  const pick=()=>document.querySelector('input[name="estyle"]:checked').value;
+  $('mCancel').onclick=closeModal;
+  $('mWord').onclick=()=>{
+    const styleId=pick(), bytes=buildDocxFile(spec,styleId);
+    const fname=`简历-${(state.role||'定稿').replace(/[\\/:*?"<>|｜：\s]/g,'')}-${nowTag().replace(/[: ]/g,'-')}.docx`;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    a.download=fname; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),800);
+    closeModal(); toast('Word 已下载（'+STYLE_NAMES[styleId]+'）');
+  };
+  $('mPrint').onclick=()=>{
+    const styleId=pick();
+    $('printArea').innerHTML=buildPrintHtml(spec,styleId);
+    closeModal();
+    setTimeout(()=>window.print(),80);
+  };
+};
+$('btnDownloadTxt').onclick=()=>{
+  if(!state.content.trim()){ toast('简历内容为空'); return; }
+  download(`简历-${nowTag().replace(/[: ]/g,'-')}.txt`,(state.role?`目标岗位：${state.role}\n\n`:'')+state.content+'\n');
+};
+$('btnBackup').onclick = () => {
+  download(`简历工作台备份-${nowTag().replace(/[: ]/g, '-')}.json`, JSON.stringify({
+    type: 'resume-workbench-backup', exported_at: nowTag(), state
+  }, null, 2));
+  toast('备份已导出');
+};
+$('btnRestore').onclick = () => $('fileRestore').click();
+$('fileRestore').addEventListener('change', e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.type !== 'resume-workbench-backup' || !data.state) throw new Error('bad');
+      confirmModal('导入备份', '导入将覆盖浏览器中当前的全部草稿、评审状态与版本记录（可先「导出备份」留底）。', '覆盖导入', () => {
+        state = Object.assign({ role:'', content:'', jd:'', review:null, versions:[] }, data.state);
+        renderEditor(); renderReview(); save(); toast('备份已恢复');
+      });
+    }catch(err){ toast('不是有效的工作台备份文件'); }
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+/* ---------- 启动 ---------- */
+load(); renderEditor(); renderReview();
+</script>
+</body>
+</html>

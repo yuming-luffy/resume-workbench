@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0C8F69">
+<meta name="format-detection" content="telephone=no">
+<title>简历评估报告</title>
+<!--
+  resume-workbench 评估报告模板 v2（单文件、零外部依赖、移动优先）
+  用法：不要手改本文件；用 scripts/build_eval_report.py 注入 REPORT 生成。
+  数据字段见脚本文件头。
+-->
+<style>
+:root{
+  --bg:#F3FAF6; --surface:#FFFFFF; --surface-2:#F7FCF9;
+  --ink:#1F3530; --ink-2:#3E5A52; --ink-3:#6B8680; --ink-4:#9DB4AC;
+  --line:#DDEDE5; --line-strong:#BFDCCE;
+  --accent:#12A67C; --accent-strong:#0C8F69; --accent-soft:#E4F6EE; --accent-line:#B7E5D2;
+  --ok:#1E8E5A; --ok-soft:#E7F8EF; --ok-line:#BFE8D2;
+  --bad:#D6554B; --bad-soft:#FBEFEE; --bad-line:#F3CFCC;
+  --warn:#B98524; --warn-soft:#FBF5E7; --warn-line:#EDD9A8;
+  --radius:14px; --radius-sm:10px;
+  --mono:"Cascadia Mono",Consolas,"Microsoft YaHei",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;padding:28px 20px 56px;color:var(--ink);background:var(--bg);
+  font:15px/1.78 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  max-width:860px;margin:0 auto;overflow-wrap:anywhere;
+}
+h1,h2,h3{margin:0}
+/* ---------- 封面 ---------- */
+.cover{
+  position:relative;overflow:hidden;border-radius:var(--radius);
+  padding:38px 26px;text-align:center;color:#fff;
+  background:linear-gradient(135deg,#0C8F69,#12A67C 55%,#3FBE99);
+  box-shadow:0 8px 24px rgba(12,143,105,.18);
+}
+.cover::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 15% 85%,rgba(255,255,255,.14),transparent 60%),
+             radial-gradient(ellipse 50% 40% at 85% 15%,rgba(255,255,255,.1),transparent 55%);
+}
+.cover>*{position:relative;z-index:1}
+.cover h1{font-size:26px;font-weight:800;letter-spacing:1px;margin-bottom:12px}
+.cover .rule{width:44px;height:3px;background:rgba(255,255,255,.85);border-radius:2px;margin:0 auto 16px}
+.cover p{font-size:14px;margin:0 0 6px;color:rgba(255,255,255,.92);line-height:1.7}
+.cover .meta{font-size:12px;color:rgba(255,255,255,.72);margin-top:8px}
+/* ---------- 章节标题 ---------- */
+h1.sec{
+  font-size:20px;font-weight:700;color:var(--ink);margin:34px 0 14px;
+  border-left:4px solid var(--accent);padding-left:12px;line-height:1.4;
+}
+h2.sub{font-size:16.5px;font-weight:700;margin:22px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--accent-line)}
+h3.mini{font-size:14.5px;font-weight:700;margin:16px 0 8px;color:var(--accent-strong)}
+/* ---------- 卡片/段落 ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px}
+.card.alt{background:var(--surface-2)}
+p.para{margin:0 0 12px;font-size:14.5px;line-height:1.85;color:var(--ink-2)}
+p.para:last-child{margin-bottom:0}
+p.para strong{color:var(--ink)}
+.cite{font-size:10.5px;color:var(--accent-strong);font-weight:700;vertical-align:super;margin-left:2px;text-decoration:none}
+.cite:hover{text-decoration:underline;color:var(--ink)}
+tr.no-hit td{background:#FDF7F6}
+tr.no-hit td:first-child{box-shadow:inset 3px 0 0 #E9AEA8}
+ul.list{margin:0 0 12px;padding-left:22px;font-size:14.5px;line-height:1.8}
+ul.list li{margin-bottom:6px}
+ul.list li::marker{color:var(--accent)}
+/* ---------- 统计卡 ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;padding:16px 10px;text-align:center}
+.stat.warn{border-top-color:var(--warn)}
+.stat.bad{border-top-color:var(--bad)}
+.stat.ok{border-top-color:var(--ok)}
+.stat .num{font-size:25px;font-weight:800;line-height:1.15;color:var(--accent-strong);font-family:var(--mono)}
+.stat.warn .num{color:#9A6A12}
+.stat.bad .num{color:#B93B31}
+.stat.ok .num{color:var(--ok)}
+.stat .num small{font-size:12px;font-weight:600;color:var(--ink-3);font-family:inherit}
+.stat .label{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.5}
+/* ---------- 柱状图 ---------- */
+.chart{display:flex;gap:8px;align-items:flex-end;height:130px;margin:6px 0 6px;padding-top:6px}
+.chart .bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;position:relative;background:linear-gradient(180deg,var(--accent),var(--accent-soft))}
+.chart .bar.warn{background:linear-gradient(180deg,#D9A23A,#FDF3E0)}
+.chart .bar.bad{background:linear-gradient(180deg,#D6554B,#FBEFEE)}
+.chart .bar b{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--ink-3);font-family:var(--mono);font-weight:600}
+.chart-labels{display:flex;gap:8px;margin-bottom:4px}
+.chart-labels span{flex:1;text-align:center;font-size:10.5px;color:var(--ink-3);line-height:1.35}
+.chart-note{font-size:12px;color:var(--ink-3);margin:14px 0 0;line-height:1.65}
+/* ---------- 表格 ---------- */
+.tw{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.tw .cap{padding:10px 14px;background:linear-gradient(135deg,#E4F6EE,#F7FCF9);font-size:12.5px;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65}
+th{background:var(--surface-2);font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td strong{color:var(--ink)}
+/* ---------- 状态/胶囊 ---------- */
+.st{display:inline-flex;align-items:center;gap:3px;min-width:70px;justify-content:center;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap}
+.st.ok{background:#DCF3E5;color:#116B42;border:1px solid #9FD9BA}
+.st.weak{background:#FBEBC9;color:#8A5A10;border:1px solid #E7C97F}
+.st.no{background:#F7DEDB;color:#A8342A;border:1px solid #E9AEA8}
+.pri{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pri.must{background:#FBE1E0;color:#A8342A}
+.pri.sugg{background:#FBEBC9;color:#8A5A10}
+.pri.opt{background:#EDF2EF;color:#5E7A72}
+/* ---------- 对比块 ---------- */
+.ba{border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:13.5px;line-height:1.75}
+.ba.before{background:#FBEFEE;border-left:3px solid var(--bad)}
+.ba.after{background:#E7F8EF;border-left:3px solid var(--ok)}
+.ba .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.5px;margin-bottom:5px;color:#8C4038}
+.ba.after .tag{color:#146044}
+.effect{font-size:12.5px;color:var(--ink-3);margin:0 0 16px 2px;line-height:1.65}
+/* ---------- 时间线 ---------- */
+ol.tl{list-style:none;margin:0;padding:0}
+ol.tl li{position:relative;padding:0 0 16px 26px;border-left:2px solid var(--accent-line)}
+ol.tl li:last-child{border-left-color:transparent;padding-bottom:0}
+ol.tl li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+ol.tl strong{display:block;font-size:13.5px;color:var(--accent-strong);margin-bottom:3px}
+ol.tl p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.75}
+/* ---------- callout ---------- */
+.callout{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin-bottom:14px}
+.callout p{margin:0;font-size:13.5px;line-height:1.75;color:var(--ink-2)}
+.callout p+p{margin-top:6px}
+/* ---------- 依据/尾页 ---------- */
+ol.src{padding-left:20px;font-size:12.5px;color:var(--ink-3);line-height:1.9}
+ol.src li{margin-bottom:6px}
+ol.src strong{color:var(--ink-2)}
+.end{margin-top:30px;padding:30px 20px;text-align:center;border-radius:var(--radius);background:linear-gradient(135deg,#E4F6EE,#F7FCF9);border:1px solid var(--accent-line)}
+.end h1{font-size:18px;color:var(--ink);margin-bottom:12px}
+.end p{font-size:12.5px;color:var(--ink-3);margin:0 0 6px;line-height:1.8}
+/* ---------- 手机 ---------- */
+@media screen and (max-width:720px){
+  body{padding:14px 12px 44px;font-size:14.5px}
+  .cover{padding:26px 18px;border-radius:12px}
+  .cover h1{font-size:21px;letter-spacing:.5px}
+  .cover p{font-size:12.5px}
+  .cover .meta{font-size:11px}
+  h1.sec{font-size:18px;margin:26px 0 12px;padding-left:10px;border-left-width:3px}
+  h2.sub{font-size:15.5px;margin:18px 0 8px}
+  .card{padding:14px 15px;border-radius:12px}
+  p.para,ul.list{font-size:14px;line-height:1.8}
+  .stats{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:12px 8px}
+  .stat .num{font-size:20px}
+  .stat .label{font-size:10.5px}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:600px}
+  table.narrow{min-width:0}
+  .chart{height:104px}
+  .chart .bar b{font-size:9.5px}
+  .chart-labels span{font-size:9.5px}
+  .ba{font-size:13px;padding:10px 12px}
+  ol.tl li{padding-left:22px}
+}
+@media screen and (max-width:359px){
+  .stats{grid-template-columns:1fr}
+  table{min-width:520px}
+  .cover h1{font-size:19px}
+}
+@media print{
+  body{max-width:none;padding:0;background:#fff;font-size:12.5px;line-height:1.6}
+  .cover{box-shadow:none;padding:20px;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .card,.tw,.stat,.ba,.callout,.end{box-shadow:none}
+  .card{padding:12px 14px;margin-bottom:10px}
+  h1.sec{margin:18px 0 10px;font-size:16px}
+  h2.sub{margin:14px 0 8px;font-size:14px}
+  .tw{overflow:visible}
+  table{min-width:0!important}
+  .ba,.stat,.callout,.end,.cover,.chart .bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ba,ol.tl li{break-inside:avoid;page-break-inside:avoid}
+  @page{size:A4;margin:10mm}
+}
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>简历评估报告</h1>
+  <div class="rule"></div>
+  <p id="coverLine"></p>
+  <p class="meta" id="coverMeta"></p>
+</section>
+
+<h1 class="sec">核心结论</h1>
+<div class="stats" id="stats"></div>
+<div class="card">
+  <h3 class="mini">五维得分</h3>
+  <div class="chart" id="dimChart"></div>
+  <div class="chart-labels" id="dimLabels"></div>
+  <p class="chart-note" id="dimNote"></p>
+</div>
+<div class="card">
+  <p class="para" id="verdict"></p>
+  <p class="para" id="verdict2"></p>
+</div>
+
+<h1 class="sec">一、简历画像速览</h1>
+<div class="tw">
+  <div class="cap">候选人画像（依据简历原文整理，不含联系方式）</div>
+  <table class="narrow"><tbody id="profile"></tbody></table>
+</div>
+
+<h1 class="sec">二、岗位硬性项对标</h1>
+<div class="tw">
+  <div class="cap" id="jdCap"></div>
+  <table>
+    <thead><tr><th style="width:36%">岗位常见硬性要求</th><th style="width:16%">命中情况</th><th>判断依据</th></tr></thead>
+    <tbody id="jdBody"></tbody>
+  </table>
+</div>
+<p class="chart-note" id="jdNote"></p>
+
+<h1 class="sec">三、分维度详评</h1>
+<div id="dimDetail"></div>
+
+<h1 class="sec">四、改进后预期</h1>
+<div class="card">
+  <div class="chart" id="expChart"></div>
+  <div class="chart-labels" id="expLabels"></div>
+  <p class="chart-note" id="expNote"></p>
+</div>
+
+<h1 class="sec">五、问题清单</h1>
+<div class="tw">
+  <div class="cap" id="issueCap"></div>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:11%">优先级</th><th style="width:18%">位置</th><th style="width:33%">问题</th><th>建议</th></tr></thead>
+    <tbody id="issueBody"></tbody>
+  </table>
+</div>
+
+<h1 class="sec">六、改进前后示例</h1>
+<div id="examples"></div>
+
+<h1 class="sec">七、行动清单</h1>
+<div class="card"><ol class="tl" id="actions"></ol></div>
+
+<h1 class="sec">八、需要补充的信息</h1>
+<div class="card" id="gapCard"><ul class="list" id="gaps"></ul></div>
+
+<h1 class="sec">测评依据</h1>
+<div class="card">
+  <ol class="src" id="sources"></ol>
+</div>
+
+<section class="end">
+  <h1>评 估 说 明</h1>
+  <p id="endNote"></p>
+  <p id="endNote2"></p>
+</section>
+
+<script>
+/* ============ 数据区：由 scripts/build_eval_report.py 注入 ============ */
+/*__REPORT_DATA_START__*/
+const REPORT = {
+  role: "目标岗位",
+  date: "2026-01-01",
+  basis: "在校生实习 / 校招技术岗简历",
+  total: 56,
+  grade: "C+ 档",
+  stats: [
+    {value:"56",suffix:"/100",label:"当前总分",tone:"warn"},
+    {value:"82",suffix:"/100",label:"补齐项目后预期",tone:"ok"},
+    {value:"15",suffix:" 项",label:"问题清单",tone:"warn"},
+    {value:"4",suffix:" 个",label:"需补充信息",tone:""}
+  ],
+  dims: [
+    {name:"内容质量",score:16,max:30,paragraphs:["段落一"],cite:[1,2]},
+    {name:"结构排版",score:11,max:20,paragraphs:["段落二"]},
+    {name:"语言表达",score:13,max:20,paragraphs:["段落三"]},
+    {name:"岗位匹配",score:10,max:20,paragraphs:["段落四"]},
+    {name:"事实一致性",score:6,max:10,paragraphs:["段落五"]}
+  ],
+  dimNote: "柱状图说明。",
+  verdict: "一句话结论。",
+  verdict2: "好消息。",
+  profile: [["求职意向","Python 开发"]],
+  jdCap: "硬性项对标",
+  jd: [{req:"要求项",status:"weak",note:"依据"}],
+  jdNote: "对标说明。",
+  expect: {score:82, items:[{label:"新增项目经历",delta:12}], note:"预期构成说明。"},
+  issueCap: "问题清单",
+  issues: [{id:1,pri:"must",loc:"位置",problem:"问题",fix:"建议"}],
+  examples: [{title:"示例 1",before:"现状",after:"改后",effect:"效果"}],
+  actions: [{when:"今天就能做",text:"内容"}],
+  gaps: ["待补充信息"],
+  sources: ["来源一"],
+  endNote: "评估说明。",
+  endNote2: "口径说明。"
+};
+/*__REPORT_DATA_END__*/
+/* ============================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T = REPORT;
+
+// 封面
+$('coverLine').innerHTML = '评估对象：候选人简历（求职意向 · ' + esc(T.role) + '）｜ 框架：证据核查 + 教练评审标准';
+$('coverMeta').textContent = '评估日期：' + T.date + ' ｜ 适用基准：' + T.basis;
+document.title = '简历评估报告 · ' + T.role + ' · ' + T.date;
+
+// 统计卡
+$('stats').innerHTML = T.stats.map(s =>
+  '<div class="stat ' + (s.tone||'') + '"><div class="num">' + esc(s.value) +
+  '<small>' + esc(s.suffix) + '</small></div><div class="label">' + esc(s.label) + '</div></div>').join('');
+
+// 五维柱状
+const pct = d => Math.round(d.score / d.max * 100);
+const tone = d => pct(d) >= 70 ? '' : (pct(d) >= 50 ? ' warn' : ' bad');
+$('dimChart').innerHTML = T.dims.map(d =>
+  '<div class="bar ' + tone(d) + '" style="height:' + Math.max(pct(d),6) + '%"><b>' + d.score + '</b></div>').join('');
+$('dimLabels').innerHTML = T.dims.map(d =>
+  '<span>' + esc(d.name) + '<br>(' + d.max + '分)</span>').join('');
+$('dimNote').textContent = T.dimNote;
+
+$('verdict').innerHTML = T.verdict;
+if (T.verdict2) { $('verdict2').innerHTML = T.verdict2; } else { $('verdict2').remove(); }
+
+// 画像
+$('profile').innerHTML = T.profile.map(r =>
+  '<tr><td style="width:22%"><strong>' + esc(r[0]) + '</strong></td><td>' + esc(r[1]) + '</td></tr>').join('');
+
+// JD 对标
+const ST = {ok:['ok','✓ 命中'], weak:['weak','◐ 弱命中'], no:['no','✗ 未命中']};
+$('jdCap').textContent = T.jdCap;
+$('jdBody').innerHTML = T.jd.map(r => {
+  const [c,t] = ST[r.status] || ST.weak;
+  return '<tr class="' + (r.status === 'no' ? 'no-hit' : '') + '"><td>' + esc(r.req) + '</td><td><span class="st ' + c + '">' + t + '</span></td><td>' + esc(r.note) + '</td></tr>';
+}).join('');
+$('jdNote').textContent = T.jdNote || '';
+
+// 分维度详评
+$('dimDetail').innerHTML = T.dims.map((d,i) => {
+  const cites = (d.cite||[]).map(n => '<a class="cite" href="#src-'+n+'">['+n+']</a>').join('');
+  return '<h2 class="sub">' + (i+1) + '. ' + esc(d.name) + '：' + d.score + ' / ' + d.max + cites + '</h2>' +
+    '<div class="card">' + d.paragraphs.map(p => '<p class="para">' + p + '</p>').join('') + '</div>';
+}).join('');
+
+// 改进后预期
+const cur = T.total, fut = T.expect.score;
+$('expChart').innerHTML =
+  '<div class="bar warn" style="height:' + Math.max(cur,6) + '%"><b>' + cur + '</b></div>' +
+  '<div class="bar" style="height:' + Math.max(fut,6) + '%"><b>' + fut + '</b></div>';
+$('expLabels').innerHTML = '<span>当前 ' + cur + ' 分</span><span>改进后预期 ' + fut + ' 分</span>';
+$('expNote').textContent = T.expect.note;
+
+// 问题清单
+const PRI = {must:['must','必改'], sugg:['sugg','建议'], opt:['opt','可选']};
+$('issueCap').textContent = T.issueCap;
+$('issueBody').innerHTML = T.issues.map(it => {
+  const [c,t] = PRI[it.pri] || PRI.sugg;
+  return '<tr><td>' + it.id + '</td><td><span class="pri ' + c + '">' + t + '</span></td><td>' + esc(it.loc) +
+    '</td><td>' + esc(it.problem) + '</td><td>' + esc(it.fix) + '</td></tr>';
+}).join('');
+
+// 示例
+$('examples').innerHTML = T.examples.map(ex =>
+  '<div class="card"><h3 class="mini">' + esc(ex.title) + '</h3>' +
+  '<div class="ba before"><span class="tag">现状</span>' + ex.before + '</div>' +
+  '<div class="ba after"><span class="tag">改后</span>' + ex.after + '</div>' +
+  '<p class="effect">' + esc(ex.effect) + '</p></div>').join('');
+
+// 行动清单
+$('actions').innerHTML = T.actions.map(a =>
+  '<li><strong>' + esc(a.when) + '</strong><p>' + esc(a.text) + '</p></li>').join('');
+
+// 待补充
+if (!(T.gaps||[]).length) { $('gapCard').remove(); }
+else { $('gaps').innerHTML = T.gaps.map(g => '<li>' + esc(g) + '</li>').join(''); }
+
+// 依据
+$('sources').innerHTML = T.sources.map((s,i) =>
+  '<li id="src-' + (i+1) + '"><strong>[' + (i+1) + ']</strong> ' + esc(s) + '</li>').join('');
+
+$('endNote').textContent = T.endNote;
+$('endNote2').textContent = T.endNote2 || '';
+</script>
+</body>
+</html>
